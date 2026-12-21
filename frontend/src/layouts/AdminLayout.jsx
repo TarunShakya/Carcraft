@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import api from '../api/axios';
 
 // --- Sidebar Menu ---
 // Showroom section ka order hi deal ka flow hai:
@@ -40,6 +41,18 @@ export default function AdminLayout({ children, title, subtitle, actions }) {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [currentUser, setCurrentUser] = useState(null);
+
+  // Token se pata karo kaun login hai - header hard coded nahi rahega
+  useEffect(() => {
+    api.get('me/')
+      .then(res => setCurrentUser(res.data))
+      .catch(() => setCurrentUser(null));
+  }, []);
+
+  const displayName = currentUser?.full_name || currentUser?.username || 'User';
+  const displayEmail = currentUser?.email || '';
+  const avatarLetter = displayName.charAt(0).toUpperCase();
 
   const logout = () => {
     localStorage.clear();
@@ -59,7 +72,9 @@ export default function AdminLayout({ children, title, subtitle, actions }) {
             <p className="font-display font-bold text-lg leading-none tracking-tight">CarCraft</p>
             <p className="text- tracking-[0.18em] text-[#5B6B82] font-medium mt-1">DEALERSHIP SUITE</p>
           </div>
-          <span className="ml-auto text- font-semibold bg-[#FFF1E8] text-[#FF5A1F] px-2 py-1 rounded-full">ADMIN</span>
+          <span className="ml-auto text- font-semibold bg-[#FFF1E8] text-[#FF5A1F] px-2 py-1 rounded-full">
+            {currentUser?.is_staff ? 'ADMIN' : 'USER'}
+          </span>
         </div>
 
         {/* Search in sidebar */}
@@ -131,7 +146,11 @@ export default function AdminLayout({ children, title, subtitle, actions }) {
                 </Link>
               ))}
             </div>
-            <button onClick={logout} className="w-full mt-6 py-2.5 rounded-xl bg-[#F6F7F9] text-sm font-medium">Logout</button>
+            <div className="mt-6 bg-[#F6F7F9] rounded-xl px-3 py-2.5">
+              <p className="text-sm font-semibold">{displayName}</p>
+              <p className="text-xs text-[#5B6B82]">{displayEmail}</p>
+            </div>
+            <button onClick={logout} className="w-full mt-3 py-2.5 rounded-xl bg-[#F6F7F9] text-sm font-medium">Logout</button>
           </div>
         </div>
       )}
@@ -148,15 +167,14 @@ export default function AdminLayout({ children, title, subtitle, actions }) {
             </div>
 
             <div className="flex items-center gap-2 lg:gap-3">
-              <button className="hidden sm:flex w-10 h-10 rounded-xl bg-[#F6F7F9] border border-[#E8EBF0] items-center justify-center text-base relative">
+              <button onClick={() => navigate('/notifications')} className="hidden sm:flex w-10 h-10 rounded-xl bg-[#F6F7F9] border border-[#E8EBF0] items-center justify-center text-base relative">
                 🔔
-                <span className="absolute top-2 right-2 w-2 h-2 bg-[#FF5A1F] rounded-full border-2 border-white" />
               </button>
               <div className="flex items-center gap-2.5 pl-1">
-                <div className="w-10 h-10 rounded-full bg-[#0A1628] text-white flex items-center justify-center font-display font-bold text-sm">A</div>
+                <div className="w-10 h-10 rounded-full bg-[#0A1628] text-white flex items-center justify-center font-display font-bold text-sm">{avatarLetter}</div>
                 <div className="hidden md:block leading-tight">
-                  <p className="text-sm font-semibold">Admin</p>
-                  <p className="text-xs text-[#5B6B82]">admin@carcraft.in</p>
+                  <p className="text-sm font-semibold">{displayName}</p>
+                  <p className="text-xs text-[#5B6B82]">{displayEmail}</p>
                 </div>
               </div>
               {actions}

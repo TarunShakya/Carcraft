@@ -4,6 +4,8 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import Vehicles from './pages/Vehicles';
 import Leads from './pages/Leads';
+import Quotations from './pages/Quotations';
+import Sales from './pages/Sales';
 import Shop from './pages/Shop';
 import Service from './pages/Service';
 
@@ -17,7 +19,8 @@ export default function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/vehicles" element={<Vehicles />} />
         <Route path="/leads" element={<Leads />} />
-        <Route path="/sales" element={<Leads />} />
+        <Route path="/quotations" element={<Quotations />} />
+        <Route path="/sales" element={<Sales />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/orders" element={<Shop />} />
         <Route path="/shipments" element={<Shop />} />
